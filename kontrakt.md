@@ -1,30 +1,27 @@
-# Założenia
-- dodajemy klase DziennikWyprawy
-- zmieniamy odwołanie w Program.cs z `csharp pokoje[n]` na `DziennikWyprawy.PobierzPokoj(n)`. Jest to potrzebne gdy chcemy zachowac zalezna dlugosc `_odwiedzonePokoje[]`
-- W Program.cs często pojawia się wyrażenie pokoje.Length. Migracja tablicy _pokoje[] będzie dość żmudnym procesem, mam podejrzenie że to może być w collabie 4. Chcemy robić do przodu? Na początku może zróbmy Minimum Viable Product (rozmiar _odwiedzonePokoje[] wpisany z palca), jeśli starczy czasu to przemigrujemy też pokoje. Migracja pokoi nie jest wspomniana w żadnym z rezultatów (R3.1 - R3.6)
-- Save dodatkow na branchu dodatki i usuniecie z mastera wszystkich kolidujacych np autotesty? Nie sa wymagane
 
+## Kontrakt — wspólne nazwy i zachowanie
 
-| Składowa publiczna | Umowa |
+Tabela opisuje umowę. To nie jest kod do wklejenia. Getter z opisem trzeba napisać.
+
+| Składowa klasy `Gra` | Umowa |
 |---|---|
-| `DziennikWyprawy()` | Konstruktor bez parametrów ustanawia stan taki jak Reset. - wywołuje Reset(). W taki sposób eliminujemy redundancję |
-| `int LiczbaOdwiedzonych { get; }` | Tylko odczyt; wynik obliczany z prywatnych flag przez pętlę. Nie jest drugim, niezależnie aktualizowanym licznikiem. Dodajemy ciało gettera, które zlicza _odwiedzonePokoje |
-| `int LiczbaWpisow { get; private set; }` | Liczba zajętych pozycji dziennika 0–3; klient nie może jej przypisać. |
-| `void Odwiedz(int numer)` | Dla 1–4 oznacza pokój; ponowna wizyta niczego nie zwiększa. Dla numeru spoza zakresu nic nie zmienia. |
-| `bool CzyOdwiedzono(int numer)` | Odczyt flagi; dla numeru spoza 1–4 zwraca false. |
-| `void DodajWpis(string? tresc)` | Ignoruje null, pusty tekst i same spacje. Poprawny tekst zapisuje po Trim. Przy pełnych 3 wpisach usuwa najstarszy, zachowując kolejność. |
-| `string PobierzWpis(int indeks)` | Zajęte wpisy mają indeksy 0..LiczbaWpisow-1, od najstarszego. Dla innych indeksów zwraca pusty napis; nie rzuca wyjątku w tym ćwiczeniu. |
-| `void Reset()` | Cztery flagi odkryć: tylko pokój 1 odwiedzony; dziennik pusty, LiczbaWpisow=0. Czyści także stare teksty w tablicy. Nie tworzy drugiego obiektu. |
-| `string[] _wpisy = {"","",""} ` | Tablica ktora przechowuje 3 ostatnie wpisy.|
-| `bool[] _odwiedzonePokoje = new bool[4];` | Przenosimy do klasy, bo tutaj zliczamy liczbe odwiedzonych - patrz 2 składowa|
+| `Gra(int energiaPoczatkowa = 10)` | Tworzy stan początkowy. Parametr pominięty oznacza 10; wartość mniejsza od 1 jest zastępowana przez 10. |
+| `int EnergiaPoczatkowa { get; }` | Zapamiętany limit tej gry. `Start()` używa tego samego limitu. |
+| `int Pokoj { get; private set; }`, `int Energia { get; private set; }` | Odczyt dla konsoli; zmiana tylko w grze. |
+| `bool Karta`, `bool Bezpiecznik`, `bool Zasilanie`, `bool Koniec`, `bool Wygrana` | Publiczny odczyt, bez publicznego zapisu. Początkowo `false`. |
+| `void Start()` | Ustawia początek i wywołuje `Reset()` istniejącego dziennika. |
+| `WynikOperacji Idz(string? kierunek)` | Przyjmuje `lewo` lub `prawo`. Udany ruch zmienia pokój, odkrycia, historię i energię. |
+| `WynikOperacji Akcja(string? co)` | Przyjmuje `karta`, `bezpiecznik`, `napraw`, `wyjdz`. |
+| `bool CzyMoznaIsc(string? kierunek)` | Sprawdza te same warunki co ruch. Niczego nie wykonuje. |
+| `bool CzyMoznaWykonac(string? co)` | Sprawdza te same warunki co akcja. Niczego nie wykonuje. |
+| `int LiczbaOdwiedzonych { get; }`, `int LiczbaWpisow { get; }` | Odczytuje wynik z prywatnego dziennika. Nie prowadzi drugich liczników. |
+| `bool CzyOdwiedzono(int numer)` | Przekazuje pytanie do dziennika. |
+| `string PobierzWpis(int indeks)` | Odczyt dziennika; błędny indeks daje pusty napis. |
+| `string NazwaPokoju(int numer)` | Odczyt nazwy; dla numeru poza 1–4 zwraca `Nieznany pokój`. |
 
+`WynikOperacji` jest prostą publiczną klasą. Ma właściwości `bool UdaloSie { get; }` i `string Komunikat { get; }`.
+Konstruktor `WynikOperacji(bool udaloSie, string komunikat)` ustawia te dwie wartości.
 
-
-## 3. Wymagany rezultat i kontrakt
-
-- **R3.1 - przejęcie:** nowa osoba uruchamia docelowe repo i wyjaśnia przepływ polecenia; zespół aktualizuje przekazanie.
-- **R3.2 - obiekt:** prywatne odwiedziny i dziennik należą do DziennikWyprawy. Każda instancja ma własne dane; bez static i bez wystawiania tablic.
-- **R3.3 - funkcja:** `dziennik` pokazuje najwyżej trzy ostatnie udane czynności, od najstarszej do najnowszej. Pusta historia ma czytelny komunikat.
-- **R3.4 - refaktoryzacja:** odkrycia z csharp-collab-2 czytają i aktualizują obiekt. Po migracji w Program.cs nie ma drugiej tablicy odkryć ani licznika będącego konkurencyjnym źródłem prawdy.
-- **R3.5 - poprawki:** prawidłowy reset tej samej instancji, ochrona granic i pustych wpisów, brak wpisów po odmowach, brak dodatkowego kosztu.
-- **R3.6 - współpraca:** każdy pisze kod, recenzuje i przechodzi próbę samodzielną; główna gałąź przechodzi regresję; tag `collab-03-core-v1`.
+**Założenie wykonawcze pakietu:** parametr energii służy do krótkich prób granic, np. `new Gra(7)`.
+Zwykły program tworzy `new Gra()`. Nie dodawajcie komendy ustawiającej energię.
+`= 10` to wartość domyślna argumentu. Pozwala wywołać konstruktor bez podania liczby.
