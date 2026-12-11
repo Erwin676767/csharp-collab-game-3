@@ -1,7 +1,7 @@
 class WynikOperacji
 {
-    bool UdaloSie { get; }
-    string Komunikat { get; }
+    public bool UdaloSie { get; }
+    public string Komunikat { get; }
     public WynikOperacji(bool udaloSie, string komunikat)
     {
         UdaloSie = udaloSie;

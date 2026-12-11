@@ -270,7 +270,6 @@ void ObudowaIdz(WynikOperacji wynik)
 {
     Console.WriteLine(wynik.Komunikat);
     Rozejrzyj();
-    gra.ZakonczTure();
     KomunikatyZakonczTure();
 }
 
@@ -279,7 +278,6 @@ void ObudowaIdz(WynikOperacji wynik)
 void ObudowaAkcja(WynikOperacji wynik)
 {
     Console.WriteLine(wynik.Komunikat);
-    gra.ZakonczTure();
     KomunikatyZakonczTure();
 }
 
