@@ -1,11 +1,8 @@
-using System.Security.Cryptography;
-
 class Gra
 {
     private void ZakonczTure()
     {
         Energia = Energia - 1;
-        
 
         if (Wygrana)
         {
