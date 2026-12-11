@@ -127,4 +127,8 @@ class Gra
         }
         return false;
     }
+    public string PobierzWpis(int indeks)
+    {
+        return _dziennik.PobierzWpis(indeks);
+    }
 }
