@@ -1,4 +1,4 @@
-class Gra
+class Gra 
 {
     public int EnergiaPoczatkowa { get; }
     public int Pokoj { get; private set; }
@@ -97,6 +97,7 @@ class Gra
         ZakonczTure();
 
         return new WynikOperacji(true, $"Ruch w {kierunek} do pomieszczenia {NazwaPokoju(nastepnyPokoj)}");
+    }   
     private void ZakonczTure()
     {
         Energia = Energia - 1;
@@ -196,7 +197,7 @@ class Gra
             ZakonczTure();
             return new WynikOperacji(true, "Wygrana");
         }
-
+        return new WynikOperacji(false, "Błąd");
     }
 
     public bool CzyMoznaWykonac(string? co)
