@@ -2,13 +2,8 @@ using System;
 
 // WSPOLNY KONTRAKT. Wszystkie dane inicjalizujemy przed Start().
 const int MAKS_ENERGIA = 10;
-int pokoj = 1;
-int energia = MAKS_ENERGIA;
-bool karta = false;
-bool bezpiecznik = false;
-bool zasilanie = false;
-bool koniec = false;
-bool wygrana = false;
+
+Gra gra = new Gra(MAKS_ENERGIA);
 
 string[] pokoje = {
     "Recepcja",
@@ -19,7 +14,6 @@ string[] pokoje = {
 
 int licznikOdrzuconychProbRuchu = 0;
 
-DziennikWyprawy dziennik = new DziennikWyprawy();
 
 // SEKCJA 0: GOTOWY SILNIK NAUCZYCIELA. Nie zmieniaj w zadaniu podstawowym.
 Start();
@@ -53,14 +47,15 @@ while (true)
         case "status": Status(); break;
         case "mapa": Mapa(); break;
         case "opis": Rozejrzyj(); break;
-        case "lewo": Idz("lewo"); break;
-        case "prawo": Idz("prawo"); break;
-        case "karta": Akcja("karta"); break;
-        case "bezpiecznik": Akcja("bezpiecznik"); break;
-        case "napraw": Akcja("napraw"); break;
-        case "wyjdz": Akcja("wyjdz"); break;
+        case "lewo": ObudowaIdz(gra.Idz("lewo")); break;
+        case "prawo":  ObudowaIdz(gra.Idz("prawo")); break;
+        case "karta": ObudowaAkcja(gra.Akcja("karta")); break;
+        case "bezpiecznik": ObudowaAkcja(gra.Akcja("bezpiecznik")); break;
+        case "napraw": ObudowaAkcja(gra.Akcja("napraw")); break;
+        case "wyjdz": ObudowaAkcja(gra.Akcja("wyjdz")); break;
         case "odkrycia": PokazOdkrycia(); break;
         case "dziennik": WyswietlWpisy(); break;
+        case "mozliwe": WyswietlMozliwe(); break;
         default: Console.WriteLine("Nieznane polecenie. Wpisz pomoc."); break;
     }
 }
@@ -70,12 +65,12 @@ void PokazOdkrycia()
     Console.WriteLine("Odkryte pokoje: ");
     for (int i = 0; i < pokoje.Length; i++)
     {
-        if (dziennik.CzyOdwiedzono(i+1)) 
+        if (gra.CzyOdwiedzono(i+1)) 
             Console.WriteLine($"{i+1}. {pokoje[i]} ");
         
     }
     
-    switch (dziennik.LiczbaOdwiedzonych)
+    switch (gra.LiczbaOdwiedzonych)
     {
         case 1: Console.WriteLine("Odwiedzono jeden z czterech pokoi"); break;
         case 2: Console.WriteLine("Odwiedzono dwa z czterech pokoi"); break;
@@ -87,7 +82,7 @@ void PokazOdkrycia()
     Console.Write("Pasek odkryć: ");
     for (int i = 0; i < pokoje.Length; i++)
     {
-        if (dziennik.CzyOdwiedzono(i+1))
+        if (gra.CzyOdwiedzono(i+1))
             Console.Write("#");
         else
             Console.Write(".");
@@ -98,24 +93,18 @@ void PokazOdkrycia()
 void WyswietlWpisy()
 {
     Console.WriteLine("Dziennik:");
-    for(int i = 0; i<dziennik.LiczbaWpisow; i++)
+    for(int i = 0; i<gra.LiczbaWpisow; i++)
     {
-        Console.WriteLine($"{dziennik.LiczbaWpisow-i}. {dziennik.PobierzWpis(i)}");
+        Console.WriteLine($"{gra.LiczbaWpisow-i}. {gra.PobierzWpis(i)}");
     }
 }
 
 
 void Start()
 {
-    pokoj = 1;
-    energia = MAKS_ENERGIA;
-    karta = false;
-    bezpiecznik = false;
-    zasilanie = false;
-    koniec = false;
-    wygrana = false;
+    gra.Start();
 
-    dziennik.Reset();
+    
 
     licznikOdrzuconychProbRuchu = 0;
 
@@ -125,19 +114,16 @@ void Start()
     Rozejrzyj();
 }
 
-void ZakonczTure()
+void KomunikatyZakonczTure()
 {
-    energia = energia - 1;
-    Console.WriteLine("Pozostala energia: " + energia);
+    Console.WriteLine("Pozostala energia: " + gra.Energia);
 
-    if (wygrana)
+    if (gra.Wygrana)
     {
-        koniec = true;
         Console.WriteLine("WYGRANA! Drzwi otwarte. Weekend uratowany.");
     }
-    else if (energia <= 0)
+    else if (gra.Energia <= 0)
     {
-        koniec = true;
         Console.WriteLine("PRZEGRANA. Energia sie skonczyla. Wpisz start albo koniec.");
     }
 }
@@ -145,36 +131,36 @@ void ZakonczTure()
 // Status jest gotowy: sluzy do testow, zanim autor mapy skonczy swoja sekcje.
 void Status()
 {
-    Console.WriteLine("Pokoj: " + pokoj);
-    Console.WriteLine("Energia: " + energia + "/" + MAKS_ENERGIA + " " + OcenaEnergii(energia));
+    Console.WriteLine("Pokoj: " + gra.Pokoj);
+    Console.WriteLine("Energia: " + gra.Energia + "/" + MAKS_ENERGIA + " " + OcenaEnergii(gra.Energia));
     Console.WriteLine("Pasek Energii: " + PasekEnergii());
-    Console.WriteLine("Karta: " + karta);
-    Console.WriteLine("Bezpiecznik: " + bezpiecznik);
-    Console.WriteLine("Zasilanie: " + zasilanie);
-    Console.WriteLine("Koniec: " + koniec);
-    Console.WriteLine("Wygrana: " + wygrana);
+    Console.WriteLine("Karta: " + gra.Karta);
+    Console.WriteLine("Bezpiecznik: " + gra.Bezpiecznik);
+    Console.WriteLine("Zasilanie: " + gra.Zasilanie);
+    Console.WriteLine("Koniec: " + gra.Koniec);
+    Console.WriteLine("Wygrana: " + gra.Wygrana);
     Console.WriteLine("Liczba odrzuconych prób ruchu: " + licznikOdrzuconychProbRuchu);
-    if (energia >= MinimalnyKosztWygranej() && !koniec)
+    if (gra.Energia >= MinimalnyKosztWygranej() && !gra.Koniec)
     {
-        Console.WriteLine("Minimalny koszt: "+ MinimalnyKosztWygranej() + "; energia: " + energia + " wystarcza.");
+        Console.WriteLine("Minimalny koszt: "+ MinimalnyKosztWygranej() + "; energia: " + gra.Energia + " wystarcza.");
     }
-    else if (energia < MinimalnyKosztWygranej() && !koniec)
+    else if (gra.Energia < MinimalnyKosztWygranej() && !gra.Koniec)
     {
-        Console.WriteLine("Minimalny koszt: "+ MinimalnyKosztWygranej() + "; energia: " + energia + " nie wystarcza.");
+        Console.WriteLine("Minimalny koszt: "+ MinimalnyKosztWygranej() + "; energia: " + gra.Energia + " nie wystarcza.");
     }
 }
 
 int MinimalnyKosztWygranej()
 {
     int koszt = 0;
-    int pokojSymulacja = pokoj;
+    int pokojSymulacja = gra.Pokoj;
 
-    if (!karta)
+    if (!gra.Karta)
     {
         koszt += 1 + Odleglosc(pokojSymulacja,1);
         pokojSymulacja = 1;
     }
-    if (!bezpiecznik && !zasilanie)
+    if (!gra.Bezpiecznik && !gra.Zasilanie)
     {
         //bezpiecznik
         koszt += 1 + Odleglosc(pokojSymulacja,2);
@@ -183,12 +169,12 @@ int MinimalnyKosztWygranej()
         koszt += 1 + Odleglosc(pokojSymulacja,3);
         pokojSymulacja = 3;
     }
-    if (bezpiecznik)
+    if (gra.Bezpiecznik)
     {
         koszt += 1 + Odleglosc(pokojSymulacja,3);
         pokojSymulacja = 3;
     }
-    if (wygrana)
+    if (gra.Wygrana)
     {
         return 0;
     }
@@ -239,8 +225,8 @@ void Mapa()
     Console.WriteLine("");
     for (int numer = 1; numer <= 4; numer++) 
     {
-        string odkryte = dziennik.CzyOdwiedzono(numer) ? "odkryty" : "nieodkryty";
-        if (numer == pokoj)
+        string odkryte = gra.Dziennik.CzyOdwiedzono(numer) ? "odkryty" : "nieodkryty";
+        if (numer == gra.Pokoj)
             Console.WriteLine($"{numer}. {NazwaPokoju(numer)} ({odkryte})  <-- jestes tutaj");
         else
             Console.WriteLine($"{numer}. {NazwaPokoju(numer)} ({odkryte})");
@@ -252,27 +238,27 @@ void Mapa()
 void Rozejrzyj()
 {
 
-    Console.WriteLine("\nJestes w: " + NazwaPokoju(pokoj));
+    Console.WriteLine("\nJestes w: " + NazwaPokoju(gra.Pokoj));
 
-    if (pokoj == 1 && !karta)
+    if (gra.Pokoj == 1 && !gra.Karta)
         Console.WriteLine("\tKarta jest na biurku");
-    else if (pokoj == 1)
+    else if (gra.Pokoj == 1)
         Console.WriteLine("\tKarta została już podniesiona");
-    else if (pokoj == 2 && !bezpiecznik && !zasilanie)
+    else if (gra.Pokoj == 2 && !gra.Bezpiecznik && !gra.Zasilanie)
         Console.WriteLine("\tBezpiecznik jest na półce");
-    else if (pokoj == 2)
+    else if (gra.Pokoj == 2)
         Console.WriteLine("\tBezpiecznik został już podniesiony");
-    else if (pokoj == 3 && !zasilanie)
+    else if (gra.Pokoj == 3 && !gra.Zasilanie)
         Console.WriteLine("\tZasilanie nie zostało podłączone");
-    else if (pokoj == 3)
+    else if (gra.Pokoj == 3)
         Console.WriteLine("\tZasilanie zostało podłączone");
-    else if (pokoj == 4 && zasilanie && karta)
+    else if (gra.Pokoj == 4 && gra.Zasilanie && gra.Karta)
         Console.WriteLine("\tMasz kartę i zasilanie");
-    else if (pokoj == 4 && karta)
+    else if (gra.Pokoj == 4 && gra.Karta)
         Console.WriteLine("\tMasz kartę ale nie masz zasilania");
-    else if (pokoj == 4 && zasilanie)
+    else if (gra.Pokoj == 4 && gra.Zasilanie)
         Console.WriteLine("\tNie masz karty ale masz zasilanie");
-    else if (pokoj == 4)
+    else if (gra.Pokoj == 4)
         Console.WriteLine("\tNie masz ani karty, ani zasilania");
     else
         Console.WriteLine("\tnie wiem");
@@ -280,116 +266,21 @@ void Rozejrzyj()
 }
 
 // SEKCJA B: RUCH. Wlasciciel: osoba B.
-void Idz(string kierunek)
+void ObudowaIdz(WynikOperacji wynik)
 {
-    if(koniec) return;
-    
-    int nastepnyPokoj = pokoj;
-
-    if(kierunek == "lewo") nastepnyPokoj--;
-    else if(kierunek == "prawo") nastepnyPokoj++;
-    else
-    {
-        Console.WriteLine("Zly kierunek!");
-        return;
-    }
-
-    if(nastepnyPokoj < 1 || nastepnyPokoj > 4) 
-    {
-        Console.WriteLine($"Jestes na granicy! Nie możesz isc w {kierunek}");
-        licznikOdrzuconychProbRuchu++;
-        return;
-    }
-
-    pokoj = nastepnyPokoj;
-    dziennik.Odwiedz(pokoj);
-    dziennik.DodajWpis( $"Ruch w {kierunek} do pomieszczenia {NazwaPokoju(nastepnyPokoj)}");
+    Console.WriteLine(wynik.Komunikat);
     Rozejrzyj();
-    ZakonczTure();
+    gra.ZakonczTure();
+    KomunikatyZakonczTure();
 }
 
 // SEKCJA C: PRZEDMIOTY I WYGRANA. Wlasciciel: osoba C.
 // Dodanie wpisow w liniach: 335, 348, 370, 391
-void Akcja(string co)
+void ObudowaAkcja(WynikOperacji wynik)
 {
-    if(koniec)
-    {
-        Console.WriteLine("Gra została zakończona.");
-        return; 
-    }
-
-    if(co == "karta")
-    {
-        if(pokoj != 1 || karta)
-        {
-            Console.WriteLine("Tutaj nie ma karty do zebrania.");
-            return;
-        }
-        karta = true;
-        Console.WriteLine("Zabierasz karte.");
-
-        dziennik.DodajWpis("Zabranie karty");
-        ZakonczTure();
-        return;
-    }
-    if(co == "bezpiecznik")
-    {
-        if(pokoj != 2 || bezpiecznik || zasilanie)
-        {
-            Console.WriteLine("Tutaj nie ma bezpiecznika do zebrania.");
-            return;
-        }
-        bezpiecznik = true;
-        Console.WriteLine("Zabierasz bezpiecznik.");
-        dziennik.DodajWpis("Zabranie bezpiecznika");
-        ZakonczTure();
-        return;
-    }
-    if(co == "napraw")
-    {
-        if(pokoj != 3)
-        {
-            Console.WriteLine("Nie możesz naprawić zasilania w tym pokoju.");
-            return;
-        }else if(zasilanie)
-        {
-            Console.WriteLine("Zasilanie jest włączone.");
-            return;
-        }else if (!bezpiecznik)
-        {
-            Console.WriteLine("Nie masz bezpiecznika.");
-            return;
-        }
-        bezpiecznik = false;
-        zasilanie = true;
-        
-        dziennik.DodajWpis("Naprawa zasilania");
-        Console.WriteLine("Naprawiasz zasilanie!");
-
-        ZakonczTure();
-        return;
-    }
-    if(co == "wyjdz")
-    {
-        if(pokoj != 4)
-        {
-            Console.WriteLine("Nie możesz wyjść z tego pokoju.");
-            return;
-        }else if (!karta)
-        {
-            Console.WriteLine("Nie masz karty, nie możesz wyjść.");
-            return;
-        }else if (!zasilanie)
-        {
-            Console.WriteLine("Zasilanie jest wyłączone, nie możesz wyjść.");            
-            return;
-        }
-
-        dziennik.DodajWpis("Wyjście i wygrana");
-        wygrana = true;
-        koniec = true;
-        ZakonczTure();
-    }
+    Console.WriteLine(wynik.Komunikat);
+    gra.ZakonczTure();
+    KomunikatyZakonczTure();
 }
 
 string PasekEnergii()
@@ -397,7 +288,7 @@ string PasekEnergii()
     string tekst = "";
     for(int i = 0; i < MAKS_ENERGIA; i++)
     {
-        if (i < energia)
+        if (i < gra.Energia)
             tekst += "#";
         else 
             tekst += ".";
@@ -417,4 +308,34 @@ string OcenaEnergii(int wartosc)
         return "Uważaj na zbędne ruchy";
     else 
         return "Duży zapas";
+}
+void WyswietlMozliwe()
+{
+    
+    Console.WriteLine("mozliwe czynnosci:");
+    
+    if (gra.CzyMoznaIsc("prawo"))
+    {
+        Console.WriteLine("mozna isc w prawo");
+    }
+    if (gra.CzyMoznaIsc("lewo"))
+    {
+        Console.WriteLine("mozna isc w lewo");
+    }
+    if (gra.CzyMoznaWykonac("karta"))
+    {
+        Console.WriteLine("mozna wziac karte");
+    }
+    if (gra.CzyMoznaWykonac("bezpiecznik"))
+    {
+        Console.WriteLine("mozna wziac bezpiecznik");
+    }
+    if (gra.CzyMoznaWykonac("napraw"))
+    {
+        Console.WriteLine("mozna naprawic");
+    }
+    if (gra.CzyMoznaWykonac("wyjdz"))
+    {
+        Console.WriteLine("mozna wyjsc");
+    }
 }
