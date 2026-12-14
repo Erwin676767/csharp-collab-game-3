@@ -5,16 +5,6 @@ const int MAKS_ENERGIA = 10;
 
 Gra gra = new Gra(MAKS_ENERGIA);
 
-string[] pokoje = {
-    "Recepcja",
-    "Magazyn",
-    "Serwerowania",
-    "Wyjście"
-};
-
-int licznikOdrzuconychProbRuchu = 0;
-
-
 // SEKCJA 0: GOTOWY SILNIK NAUCZYCIELA. Nie zmieniaj w zadaniu podstawowym.
 Start();
 while (true)
@@ -63,10 +53,10 @@ while (true)
 void PokazOdkrycia()
 {
     Console.WriteLine("Odkryte pokoje: ");
-    for (int i = 0; i < pokoje.Length; i++)
+    for (int i = 0; i < gra.Pokoje.Length; i++)
     {
         if (gra.CzyOdwiedzono(i+1)) 
-            Console.WriteLine($"{i+1}. {pokoje[i]} ");
+            Console.WriteLine($"{i+1}. {gra.NazwaPokoju(i+1)} ");
         
     }
     
@@ -80,7 +70,7 @@ void PokazOdkrycia()
     }
 
     Console.Write("Pasek odkryć: ");
-    for (int i = 0; i < pokoje.Length; i++)
+    for (int i = 0; i < gra.Pokoje.Length; i++)
     {
         if (gra.CzyOdwiedzono(i+1))
             Console.Write("#");
@@ -103,10 +93,6 @@ void WyswietlWpisy()
 void Start()
 {
     gra.Start();
-
-    
-
-    licznikOdrzuconychProbRuchu = 0;
 
     Console.WriteLine("UCIECZKA Z SERWEROWNI: PIATEK, 16:59.");
     Console.WriteLine("Administrator napisal: u mnie dziala. Drzwi twierdza inaczej.");
@@ -139,7 +125,6 @@ void Status()
     Console.WriteLine("Zasilanie: " + gra.Zasilanie);
     Console.WriteLine("Koniec: " + gra.Koniec);
     Console.WriteLine("Wygrana: " + gra.Wygrana);
-    Console.WriteLine("Liczba odrzuconych prób ruchu: " + licznikOdrzuconychProbRuchu);
     if (gra.Energia >= MinimalnyKosztWygranej() && !gra.Koniec)
     {
         Console.WriteLine("Minimalny koszt: "+ MinimalnyKosztWygranej() + "; energia: " + gra.Energia + " wystarcza.");
@@ -193,13 +178,6 @@ int Odleglosc(int pokojPoczatkowy, int pokojDocelowy)
     return 0;
 }
 // SEKCJA A: INFORMACJE I MAPA. Wlasciciel: osoba A.
-string NazwaPokoju(int numer)
-{
-    if (numer >= 1 && numer <= pokoje.Length)
-        return pokoje[numer - 1];
-
-    return "Nieznane pomieszczenie";
-}
 
 void Pomoc()
 {
@@ -227,9 +205,9 @@ void Mapa()
     {
         string odkryte = gra.CzyOdwiedzono(numer) ? "odkryty" : "nieodkryty";
         if (numer == gra.Pokoj)
-            Console.WriteLine($"{numer}. {NazwaPokoju(numer)} ({odkryte})  <-- jestes tutaj");
+            Console.WriteLine($"{numer}. {gra.NazwaPokoju(numer)} ({odkryte})  <-- jestes tutaj");
         else
-            Console.WriteLine($"{numer}. {NazwaPokoju(numer)} ({odkryte})");
+            Console.WriteLine($"{numer}. {gra.NazwaPokoju(numer)} ({odkryte})");
 
     }
     Console.WriteLine("");
@@ -238,7 +216,7 @@ void Mapa()
 void Rozejrzyj()
 {
 
-    Console.WriteLine("\nJestes w: " + NazwaPokoju(gra.Pokoj));
+    Console.WriteLine("\nJestes w: " + gra.NazwaPokoju(gra.Pokoj));
 
     if (gra.Pokoj == 1 && !gra.Karta)
         Console.WriteLine("\tKarta jest na biurku");
