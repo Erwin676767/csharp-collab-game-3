@@ -1,4 +1,5 @@
-class DziennikWyprawy
+namespace Wyprawa.Core;
+public class DziennikWyprawy
 {
     private string[] _wpisy = {"","",""};
     private bool[] _odwiedzonePokoje = new bool[4];
