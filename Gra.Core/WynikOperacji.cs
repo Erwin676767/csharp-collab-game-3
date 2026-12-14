@@ -1,4 +1,5 @@
-class WynikOperacji
+namespace Wyprawa.Core;
+public class WynikOperacji
 {
     public bool UdaloSie { get; }
     public string Komunikat { get; }

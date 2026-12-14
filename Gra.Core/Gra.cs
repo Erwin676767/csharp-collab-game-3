@@ -1,4 +1,5 @@
-class Gra 
+namespace Wyprawa.Core;
+public class Gra 
 {
     public int EnergiaPoczatkowa { get; }
     public int Pokoj { get; private set; }
