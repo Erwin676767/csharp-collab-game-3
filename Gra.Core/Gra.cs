@@ -9,7 +9,13 @@ public class Gra
     public bool Zasilanie { get; private set; }
     public bool Koniec { get; private set; }
     public bool Wygrana { get; private set; }
-
+    public readonly string[] Pokoje =
+    {
+        "Recepcja",
+        "Magazyn",
+        "Serwerowania",
+        "Wyjście"
+    };
     public int LiczbaOdwiedzonych 
     {
         get
@@ -53,14 +59,8 @@ public class Gra
     }
     public string NazwaPokoju(int numer)
     {
-        string[] pokoje = {
-            "Recepcja",
-            "Magazyn",
-            "Serwerowania",
-            "Wyjście"
-        };
-        if (numer >= 1 && numer <= pokoje.Length)
-        return pokoje[numer - 1];
+        if (numer >= 1 && numer <= this.Pokoje.Length)
+        return this.Pokoje[numer - 1];
 
     return "Nieznane pomieszczenie";
     }
